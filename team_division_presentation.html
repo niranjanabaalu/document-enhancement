@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Document Enhancement — Team Division by Technical Responsibility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg1:#FAF7F8; --bg2:#F3EDEF; --bg3:#EFEAF0;
+    --pink:#D7B1B7; --blush:#EAC5CC; --accent:#B9808B;
+    --gray:#D8D8DB; --charcoal:#6F6F6F;
+    --text:#3F3F44; --muted:#7A7580;
+    --glass:rgba(255,255,255,0.55);
+    --glass-strong:rgba(255,255,255,0.72);
+    --glass-border:rgba(255,255,255,0.85);
+    --shadow:0 18px 45px -18px rgba(111,90,100,0.35);
+    --radius:20px;
+    --m1:#B9808B; --m2:#8E9A86; --m3:#7C86A8;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html,body{height:100%}
+  body{
+    font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--text);
+    background:var(--bg1);
+    overflow:hidden;
+  }
+
+  /* Soft atmospheric background blobs (light, botanical) */
+  body::before,body::after{
+    content:"";position:fixed;border-radius:50%;filter:blur(80px);
+    z-index:0;pointer-events:none;opacity:.75;
+  }
+  body::before{
+    width:52vw;height:52vw;left:-12vw;top:-14vw;
+    background:radial-gradient(circle at 30% 30%, #EAC5CC 0%, rgba(234,197,204,0) 70%);
+  }
+  body::after{
+    width:48vw;height:48vw;right:-10vw;bottom:-16vw;
+    background:radial-gradient(circle at 60% 60%, #D9E0D6 0%, rgba(217,224,214,0) 70%);
+  }
+  .bg-blob-3{
+    position:fixed;width:38vw;height:38vw;left:35vw;top:45vh;
+    border-radius:50%;filter:blur(95px);opacity:.5;z-index:0;pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, #C9CFE6 0%, rgba(201,207,230,0) 70%);
+  }
+
+  /* ---------- Shell ---------- */
+  .deck{position:relative;height:100vh;width:100%;z-index:1}
+
+  .topbar{
+    position:fixed;top:0;left:0;right:0;height:58px;z-index:20;
+    display:flex;align-items:center;gap:14px;padding:0 22px;
+    background:linear-gradient(to bottom, rgba(250,247,248,.85), rgba(250,247,248,0));
+    backdrop-filter:blur(6px);
+  }
+  .brand{
+    font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:15px;
+    letter-spacing:.02em;color:var(--text);white-space:nowrap;
+  }
+  .brand span{color:var(--accent)}
+  .spacer{flex:1}
+  .ctrl{
+    display:flex;align-items:center;gap:8px;
+  }
+  .btn{
+    font-family:inherit;font-size:13px;font-weight:500;color:var(--text);
+    background:var(--glass);border:1px solid var(--glass-border);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-radius:12px;padding:8px 13px;cursor:pointer;
+    box-shadow:0 6px 18px -10px rgba(111,90,100,.45);
+    transition:transform .18s ease, background .18s ease, box-shadow .18s ease;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{background:var(--glass-strong);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.icon{padding:8px 11px;font-size:15px}
+  .counter{
+    font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;
+    min-width:52px;text-align:center;
+  }
+
+  .progress{
+    position:fixed;top:0;left:0;height:3px;z-index:30;
+    background:linear-gradient(90deg,var(--pink),var(--accent));
+    width:0;transition:width .35s ease;
+  }
+
+  /* ---------- Slides ---------- */
+  .slide{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;
+    padding:74px 46px 78px;
+    opacity:0;visibility:hidden;transform:translateY(24px) scale(.99);
+    transition:opacity .45s ease, transform .45s ease, visibility .45s;
+    overflow-y:auto;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none}
+  .slide-content{width:min(1180px,100%)}
+
+  /* Glass card */
+  .card{
+    background:var(--glass);border:1px solid var(--glass-border);
+    backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:44px 48px;
+  }
+  .card.soft{padding:34px 38px}
+
+  h1{
+    font-family:'Fraunces',Georgia,serif;font-weight:700;
+    font-size:clamp(30px,4.4vw,56px);line-height:1.05;letter-spacing:-.01em;
+  }
+  h2{
+    font-family:'Fraunces',Georgia,serif;font-weight:600;
+    font-size:clamp(23px,3vw,38px);line-height:1.1;margin-bottom:6px;letter-spacing:-.01em;
+  }
+  h3{font-size:clamp(15px,1.5vw,19px);font-weight:700;letter-spacing:.01em}
+  p{font-size:clamp(14px,1.35vw,17.5px);line-height:1.6;color:var(--text)}
+  .lead{font-size:clamp(15px,1.6vw,20px);color:var(--muted);line-height:1.6}
+  .eyebrow{
+    text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:700;
+    color:var(--accent);margin-bottom:14px;
+  }
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(111,90,100,.28),transparent);margin:22px 0}
+  .muted{color:var(--muted)}
+
+  ul.clean{list-style:none;display:flex;flex-direction:column;gap:10px}
+  ul.clean li{
+    position:relative;padding-left:24px;font-size:clamp(13.5px,1.3vw,16.5px);line-height:1.5;
+  }
+  ul.clean li::before{
+    content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;border-radius:50%;
+    background:var(--pink);box-shadow:0 0 0 3px rgba(215,177,183,.28);
+  }
+
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+
+  .tile{
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+    border-radius:16px;padding:18px 18px;box-shadow:0 10px 26px -18px rgba(111,90,100,.5);
+  }
+  .tile h3{margin-bottom:6px}
+  .tile p{font-size:13.5px;color:var(--muted);line-height:1.5}
+
+  /* Member cards */
+  .member{
+    border-radius:18px;padding:22px 22px 20px;height:100%;
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+    box-shadow:0 14px 34px -20px rgba(111,90,100,.55);
+    display:flex;flex-direction:column;gap:10px;
+    border-top:4px solid var(--pink);
+  }
+  .member.m1{border-top-color:var(--m1)}
+  .member.m2{border-top-color:var(--m2)}
+  .member.m3{border-top-color:var(--m3)}
+  .member .tag{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+    padding:4px 10px;border-radius:999px;background:rgba(215,177,183,.28);color:var(--accent);
+    width:fit-content;
+  }
+  .chip-row{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    font-size:11.5px;font-weight:500;padding:5px 10px;border-radius:999px;
+    background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);
+    color:var(--charcoal);white-space:nowrap;
+  }
+
+  /* Pills for M1/M2/M3 labels */
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;
+    padding:6px 13px;border-radius:999px;color:#fff;letter-spacing:.02em;
+  }
+  .pill.m1{background:var(--m1)} .pill.m2{background:var(--m2)} .pill.m3{background:var(--m3)}
+
+  /* Matrix table */
+  table.matrix{
+    width:100%;border-collapse:separate;border-spacing:0 8px;font-size:clamp(12.5px,1.25vw,15.5px);
+  }
+  table.matrix th{
+    text-align:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;padding:6px 8px;
+  }
+  table.matrix th:first-child{text-align:left}
+  table.matrix td{
+    background:rgba(255,255,255,.6);border-top:1px solid rgba(255,255,255,.9);
+    border-bottom:1px solid rgba(255,255,255,.9);padding:12px 10px;text-align:center;font-weight:600;
+  }
+  table.matrix td:first-child{
+    text-align:left;border-left:1px solid rgba(255,255,255,.9);
+    border-radius:12px 0 0 12px;font-family:'Fraunces',Georgia,serif;font-weight:600;
+  }
+  table.matrix td:last-child{border-right:1px solid rgba(255,255,255,.9);border-radius:0 12px 12px 0}
+  .lead-cell{color:var(--accent)}
+  .shared-cell{color:var(--charcoal);font-weight:500;font-style:italic}
+  .dash{color:#BEB8BE}
+
+  /* pipeline strip */
+  .pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center}
+  .pipe .node{
+    background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:12px;
+    padding:9px 14px;font-size:13px;font-weight:600;box-shadow:0 8px 20px -14px rgba(111,90,100,.55);
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-width:96px;
+  }
+  .pipe .node small{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .pipe .arrow{color:var(--pink);font-weight:700}
+
+  .callout{
+    border-left:4px solid var(--accent);background:rgba(215,177,183,.16);
+    border-radius:0 14px 14px 0;padding:14px 18px;font-size:14px;line-height:1.55;
+  }
+  .callout.green{border-left-color:var(--m2);background:rgba(142,154,134,.16)}
+  .callout.blue{border-left-color:var(--m3);background:rgba(124,134,168,.14)}
+
+  /* dots */
+  .dots{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:25;
+    display:flex;gap:7px;padding:9px 14px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--glass-border);
+    backdrop-filter:blur(16px);box-shadow:var(--shadow);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:rgba(111,111,111,.28);cursor:pointer;transition:all .25s}
+  .dot:hover{background:rgba(111,111,111,.5)}
+  .dot.on{background:var(--accent);width:20px;border-radius:999px}
+
+  /* Speaker notes drawer */
+  .notes{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    max-height:34vh;overflow-y:auto;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(24px);
+    border-top:1px solid var(--glass-border);
+    box-shadow:0 -18px 45px -22px rgba(111,90,100,.5);
+    padding:16px 26px 22px;
+    transform:translateY(100%);transition:transform .35s ease;
+    font-size:13.5px;line-height:1.55;color:var(--text);
+  }
+  body.show-notes .notes{transform:translateY(0)}
+  body.show-notes .slide{padding-bottom:38vh}
+  .notes .notes-label{
+    font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:6px;
+  }
+  .notes .notes-body{max-width:1180px;margin:0 auto}
+  .notes .notes-body p{font-size:13.5px;color:var(--text)}
+  .notes-top{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto 6px}
+
+  .kbd{
+    font-family:inherit;font-size:11px;font-weight:600;color:var(--charcoal);
+    background:rgba(255,255,255,.85);border:1px solid rgba(111,90,100,.18);
+    border-radius:7px;padding:2px 7px;box-shadow:0 2px 0 rgba(111,90,100,.14);
+  }
+
+  @media (max-width:900px){
+    .g4,.g3{grid-template-columns:repeat(2,1fr)}
+    .card{padding:30px 24px}
+    .slide{padding:70px 20px 84px}
+  }
+  @media (max-width:640px){
+    .g4,.g3,.g2{grid-template-columns:1fr}
+    .slide{padding:66px 12px 84px}
+    .brand{font-size:13px}
+  }
+  @media print{
+    body{overflow:visible}
+    .slide{position:static;opacity:1;visibility:visible;transform:none;page-break-after:always}
+    .topbar,.dots,.notes,.progress{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="bg-blob-3"></div>
+
+<div class="topbar">
+  <div class="brand">Document Enhancement <span>·</span> Team Division</div>
+  <div class="spacer"></div>
+  <div class="ctrl">
+    <span class="counter"><b id="cur">1</b> / <span id="total">15</span></span>
+    <button class="btn icon" id="prev" title="Previous (←)">←</button>
+    <button class="btn icon" id="next" title="Next (→)">→</button>
+    <button class="btn" id="notesBtn" title="Toggle speaker notes (N)">Notes</button>
+  </div>
+</div>
+
+<div class="deck" id="deck">
+
+  <!-- 1 · COVER -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card" style="text-align:center;padding:56px 48px">
+        <div class="eyebrow" style="letter-spacing:.28em">Binarization &amp; Enhancement of Historical / Degraded Documents</div>
+        <h1>Document Enhancement</h1>
+        <p class="lead" style="margin:16px auto 0;max-width:720px">
+          Team Division by <b>Technical Responsibility</b> — each member owns a distinct
+          technical area and gets a mix of algorithm work, coding and project development.
+        </p>
+        <div class="divider" style="max-width:520px;margin:26px auto"></div>
+        <div class="chip-row" style="justify-content:center">
+          <span class="pill m1">Member 1 · Enhancement &amp; Quality</span>
+          <span class="pill m2">Member 2 · Filtering &amp; Morphology</span>
+          <span class="pill m3">Member 3 · Binarization &amp; Integration</span>
+        </div>
+        <p class="muted" style="margin-top:26px;font-size:12.5px">
+          Use <span class="kbd">←</span> <span class="kbd">→</span> to navigate · <span class="kbd">N</span> for speaker notes
+        </p>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Welcome the panel. Project in one line: a Streamlit + OpenCV app that cleans scanned historical/degraded documents through a linear pipeline (Upload → Enhance → Denoise → Binarize → Clean → Evaluate → Export). Today we focus on how the team divided the work by technical responsibility. Set expectations: 15 slides, three members."></aside>
+  </section>
+
+  <!-- 2 · PROJECT OVERVIEW -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <div class="eyebrow">01 — The Project</div>
+        <h2>What we built</h2>
+        <p class="lead">A Streamlit application that guides a scanned document through a linear cleaning pipeline, comparing classical image-processing algorithms side by side.</p>
+        <div class="divider"></div>
+        <div class="pipe" style="margin:6px 0 22px">
+          <div class="node">Upload</div><span class="arrow">→</span>
+          <div class="node">Enhance</div><span class="arrow">→</span>
+          <div class="node">Denoise</div><span class="arrow">→</span>
+          <div class="node">Binarize</div><span class="arrow">→</span>
+          <div class="node">Clean</div><span class="arrow">→</span>
+          <div class="node">Evaluate</div><span class="arrow">→</span>
+          <div class="node">Export</div>
+        </div>
+        <div class="grid g3">
+          <div class="tile"><h3>Classical, not deep learning</h3><p>Pure OpenCV / NumPy algorithms — transparent, tunable and fast.</p></div>
+          <div class="tile"><h3>Before / After everywhere</h3><p>Every step shows the previous result and stores its own output for the next step.</p></div>
+          <div class="tile"><h3>Measurable</h3><p>PSNR, Precision/Recall/F-measure, pseudo-F-measure and DRD quantify the result.</p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Explain the linear pipeline: each stage reads the previous stage's output from session state and writes its own, so no image is ever overwritten and you can reset any step. Stack: Python, Streamlit, OpenCV, NumPy, scikit-image. Emphasise the app is a toolkit for historical/degraded documents — faint ink, stains, scanner noise."></aside>
+  </section>
+
+  <!-- 3 · TEAM AT A GLANCE -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <div class="eyebrow">02 — The Team</div>
+        <h2>Three members, three technical areas</h2>
+        <div class="grid g3" style="margin-top:20px">
+          <div class="member m1">
+            <span class="tag">Member 1</span>
+            <h3>Image Enhancement &amp; Quality Analysis</h3>
+            <p class="muted" style="font-size:13.5px">Improving image quality and measuring enhancement performance.</p>
+            <div class="chip-row" style="margin-top:auto">
+              <span class="chip">Histogram Eq.</span><span class="chip">CLAHE</span><span class="chip">Gamma</span>
+              <span class="chip">Brightness/Contrast</span><span class="chip">PSNR</span><span class="chip">Precision / Recall / F-measure</span>
+            </div>
+          </div>
+          <div class="member m2">
+            <span class="tag">Member 2</span>
+            <h3>Image Filtering &amp; Morphological Processing</h3>
+            <p class="muted" style="font-size:13.5px">Removing noise and cleaning unwanted marks from documents.</p>
+            <div class="chip-row" style="margin-top:auto">
+              <span class="chip">Gaussian</span><span class="chip">Median</span><span class="chip">Bilateral</span>
+              <span class="chip">Erosion</span><span class="chip">Dilation</span><span class="chip">Opening / Closing</span><span class="chip">Speck removal</span>
+            </div>
+          </div>
+          <div class="member m3">
+            <span class="tag">Member 3</span>
+            <h3>Binarization &amp; Application Integration</h3>
+            <p class="muted" style="font-size:13.5px">Converting documents into binary images and integrating the complete application.</p>
+            <div class="chip-row" style="margin-top:auto">
+              <span class="chip">Global</span><span class="chip">Otsu</span><span class="chip">Adaptive Mean/Gaussian</span>
+              <span class="chip">Sauvola</span><span class="chip">Niblack</span><span class="chip">pseudo-F &amp; DRD</span><span class="chip">Pipeline</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Give the one-line elevator pitch per member. Note the colour coding used throughout the deck: M1 pink, M2 sage-green, M3 blue. Say that although each owns a lead area, UI development and integration are explicitly shared so nobody is isolated."></aside>
+  </section>
+
+  <!-- 4 · MEMBER 1 OVERVIEW -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m1">Member 1</span>
+        <h2 style="margin-top:14px">Image Enhancement &amp; Quality Analysis</h2>
+        <p class="lead">Improving image quality and measuring enhancement performance.</p>
+        <div class="divider"></div>
+        <div class="grid g2">
+          <div>
+            <h3 style="margin-bottom:12px">Algorithms &amp; metrics owned</h3>
+            <ul class="clean">
+              <li>Histogram Equalization</li>
+              <li>CLAHE (Contrast-Limited Adaptive Histogram Equalization)</li>
+              <li>Gamma Correction</li>
+              <li>Brightness &amp; Contrast adjustment</li>
+              <li>PSNR calculation</li>
+              <li>Precision, Recall &amp; F-measure</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-bottom:12px">Where it lives in the code</h3>
+            <ul class="clean">
+              <li><b>utils/enhancement.py</b> — the four enhancement methods + registry</li>
+              <li><b>utils/metrics.py</b> — PSNR, Precision, Recall, F-measure</li>
+              <li><b>pages/03_enhancement.py</b> — Enhancement UI</li>
+              <li><b>pages/08_evaluation.py</b> — Evaluation UI (metric dashboard)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:20px">Main focus: <b>improving image quality</b> and <b>measuring enhancement / segmentation performance</b>.</div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Frame Member 1's area as 'make the scan readable, then prove it with numbers'. Distinguish the two halves: enhancement (visual quality) and quality analysis (quantitative metrics). Mention that the metrics module is shared at its boundary: Member 1 owns PSNR / Precision / Recall / F-measure, Member 3 owns pseudo-F-measure and DRD."></aside>
+  </section>
+
+  <!-- 7 · M1 ENHANCEMENT ALGORITHMS -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m1">Member 1</span>
+        <h2 style="margin-top:14px">Enhancement algorithms</h2>
+        <p class="lead">Four complementary ways to make faint, low-contrast documents legible.</p>
+        <div class="divider"></div>
+        <div class="grid g4">
+          <div class="tile"><h3>Histogram Equalization</h3><p>Redistributes intensities so the histogram spans the full 0–255 range. Applied to the luminance channel on colour images.</p></div>
+          <div class="tile"><h3>CLAHE</h3><p>Contrast-Limited Adaptive HE. Works per tile with a clip limit, so contrast is boosted locally without amplifying noise.</p></div>
+          <div class="tile"><h3>Gamma Correction</h3><p>Non-linear mapping <i>s = 255·(r/255)^(1/γ)</i>. γ&lt;1 brightens faint strokes, γ&gt;1 darkens and deepens contrast.</p></div>
+          <div class="tile"><h3>Brightness / Contrast</h3><p>Linear adjustment: contrast multiplies pixel values, brightness adds an offset. Simple but effective fine-tuning.</p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Explain the progression: global histogram equalization is the baseline; CLAHE fixes its 'washed-out local regions' problem; gamma is a single-knob brightness/contrast curve; brightness/contrast is a final manual polish. All four follow the project contract: NumPy array in, uint8 array out, colour-safe (luminance-based methods run on the Y channel of YCrCb to avoid hue shifts)."></aside>
+  </section>
+
+  <!-- 8 · M1 QUALITY METRICS + UI -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m1">Member 1</span>
+        <h2 style="margin-top:14px">Quality analysis &amp; the UI</h2>
+        <div class="grid g2" style="margin-top:16px">
+          <div>
+            <h3 style="margin-bottom:12px">Metrics owned</h3>
+            <div class="grid g2" style="gap:12px">
+              <div class="tile"><h3>PSNR</h3><p>Pixel error in dB, from MSE. Higher is better; ∞ when identical.</p></div>
+              <div class="tile"><h3>Precision</h3><p>TP / (TP + FP) on ink pixels — how much of the predicted ink is correct.</p></div>
+              <div class="tile"><h3>Recall</h3><p>TP / (TP + FN) on ink pixels — how much real ink was captured.</p></div>
+              <div class="tile"><h3>F-measure</h3><p>Harmonic mean of Precision &amp; Recall — one balanced score.</p></div>
+            </div>
+          </div>
+          <div>
+            <h3 style="margin-bottom:12px">UI responsibilities</h3>
+            <ul class="clean">
+              <li><b>Enhancement page</b> — method picker, parameter sliders, live Before/After.</li>
+              <li><b>Evaluation page</b> — ground-truth upload, metric cards, full breakdown table.</li>
+              <li>Clear "how to read these metrics" explanation &amp; limitation notes.</li>
+              <li>Convention enforced everywhere: <b>ink = 0 (dark), background = 255</b>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="This is where Member 1 shows the numbers. Stress the ink/background convention: metrics treat dark pixels as the positive class, which is the natural definition for document binarization. PSNR penalises pixel displacement heavily; Precision/Recall/F-measure focus on whether the ink was found correctly. Point out that Member 1 also built the Enhancement and Evaluation screens — evidence that every member works across algorithms, code and UI."></aside>
+  </section>
+
+  <!-- 9 · MEMBER 2 OVERVIEW -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m2">Member 2</span>
+        <h2 style="margin-top:14px">Image Filtering &amp; Morphological Processing</h2>
+        <p class="lead">Removing noise and cleaning unwanted marks from documents.</p>
+        <div class="divider"></div>
+        <div class="grid g2">
+          <div>
+            <h3 style="margin-bottom:12px">Algorithms owned</h3>
+            <ul class="clean">
+              <li>Gaussian Filter</li>
+              <li>Median Filter</li>
+              <li>Bilateral Filter</li>
+              <li>Erosion &amp; Dilation</li>
+              <li>Opening &amp; Closing</li>
+              <li>Speck Removal (small-component removal)</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-bottom:12px">Where it lives in the code</h3>
+            <ul class="clean">
+              <li><b>utils/denoising.py</b> — Gaussian, Median, Bilateral, registry</li>
+              <li><b>utils/morphology.py</b> — erosion/dilation/opening/closing, speck removal, <i>clean_binary</i></li>
+              <li><b>pages/04_noise.py</b> — Noise-removal UI</li>
+              <li><b>pages/06_morphology.py</b> — Morphology / clean-up UI</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout green" style="margin-top:20px">Main focus: <b>removing noise</b> and <b>cleaning unwanted marks</b> while keeping strokes sharp.</div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Member 2's area has two phases: filtering (before binarization) and morphology (after binarization). Explain why they're grouped: both are about suppressing unwanted pixels while preserving ink. Mention the contract guarantee: morphology cleanup always returns a strictly 0/255 binary image."></aside>
+  </section>
+
+  <!-- 10 · M2 FILTERS -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m2">Member 2</span>
+        <h2 style="margin-top:14px">Noise-removal filters</h2>
+        <div class="divider"></div>
+        <div class="grid g3">
+          <div class="tile"><h3>Gaussian Filter</h3><p>Averages a neighbourhood with a Gaussian kernel. Fast and smooth, but blurs edges.</p></div>
+          <div class="tile"><h3>Median Filter</h3><p>Replaces each pixel with the median of its neighbourhood. Excellent against salt-and-pepper noise; keeps edges better than Gaussian.</p></div>
+          <div class="tile"><h3>Bilateral Filter</h3><p>Smooths flat regions while preserving edges; <i>sigma_color</i> and <i>sigma_space</i> control the trade-off.</p></div>
+        </div>
+        <div class="callout green" style="margin-top:20px">
+          Kernel sizes are forced to valid odd values and inputs are safely cast to <b>uint8</b>, so the UI never crashes on odd parameters or tiny images.
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Present the trade-off triangle: speed vs smoothing vs edge preservation. Gaussian is the baseline; Median is the classic choice for speckle/salt-and-pepper noise on scans; Bilateral is the edge-preserving option, slower. Note there's also a Non-Local Means option in the module for high-quality, slow denoising. Mention defensive helpers (forcing odd kernel sizes) as an example of production-quality coding."></aside>
+  </section>
+
+  <!-- 11 · M2 MORPHOLOGY -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m2">Member 2</span>
+        <h2 style="margin-top:14px">Morphological operations</h2>
+        <div class="divider"></div>
+        <div class="grid g3">
+          <div class="tile"><h3>Erosion</h3><p>Shrinks bright regions — with ink = 0 it thickens the ink.</p></div>
+          <div class="tile"><h3>Dilation</h3><p>Grows bright regions — with ink = 0 it thins the ink.</p></div>
+          <div class="tile"><h3>Opening</h3><p>Erosion then dilation — removes small bright specks.</p></div>
+          <div class="tile"><h3>Closing</h3><p>Dilation then erosion — fills small dark holes inside strokes.</p></div>
+          <div class="tile"><h3>Speck Removal</h3><p>Deletes connected ink components smaller than a chosen area (isolated noise dots).</p></div>
+          <div class="tile"><h3>Clean-up pipeline</h3><p><i>clean_binary</i> combines opening, hole filling and speck removal into one call.</p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Explain the ink=0 convention carefully: in our binary images ink is dark (0) and background is light (255), so 'erosion of bright regions' visually thickens the ink. Then show the two practical goals: remove specks (opening + small-component removal) and fill gaps in strokes (closing). clean_binary is the convenience wrapper used by the full pipeline."></aside>
+  </section>
+
+  <!-- 12 · MEMBER 3 OVERVIEW -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m3">Member 3</span>
+        <h2 style="margin-top:14px">Binarization &amp; Application Integration</h2>
+        <p class="lead">Converting documents into binary images and integrating the complete application.</p>
+        <div class="divider"></div>
+        <div class="grid g2">
+          <div>
+            <h3 style="margin-bottom:12px">Algorithms &amp; integration owned</h3>
+            <ul class="clean">
+              <li>Fixed Global Thresholding</li>
+              <li>Otsu Thresholding</li>
+              <li>Adaptive Mean &amp; Adaptive Gaussian Thresholding</li>
+              <li>Sauvola &amp; Niblack local thresholding</li>
+              <li>Pseudo-F-measure &amp; DRD</li>
+              <li>Full pipeline integration</li>
+              <li>Upload, Dashboard &amp; Export functionality</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-bottom:12px">Where it lives in the code</h3>
+            <ul class="clean">
+              <li><b>utils/binarization.py</b> — six thresholding methods + registry</li>
+              <li><b>utils/metrics.py</b> — pseudo-F-measure, DRD</li>
+              <li><b>pages/07_pipeline.py</b> — full pipeline + method comparison grid</li>
+              <li><b>pages/01_dashboard.py · 02_upload.py · 09_export.py · app.py</b> — shell &amp; I/O</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout blue" style="margin-top:20px">Main focus: <b>converting documents into clean binary images</b> and <b>wiring the whole application together</b>.</div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Member 3 owns the biggest conceptual area: the core binarization step plus the application shell. Emphasise that binarization is the heart of document processing — everything downstream (morphology, metrics, export) depends on it. Note that integration is shared across the team, with Member 3 coordinating, so the load is not carried by one person alone."></aside>
+  </section>
+
+  <!-- 13 · M3 BINARIZATION ALGORITHMS -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m3">Member 3</span>
+        <h2 style="margin-top:14px">Binarization algorithms</h2>
+        <p class="lead">From a simple fixed threshold to illumination-robust local methods.</p>
+        <div class="divider"></div>
+        <div class="grid g3">
+          <div class="tile"><h3>Fixed Global Threshold</h3><p>One constant value for the whole image. Simple baseline; sensitive to the chosen value.</p></div>
+          <div class="tile"><h3>Otsu</h3><p>Automatic global threshold that maximises between-class variance. Fast, struggles with uneven illumination.</p></div>
+          <div class="tile"><h3>Adaptive Mean</h3><p>Per-pixel threshold = local mean − C. Handles illumination gradients.</p></div>
+          <div class="tile"><h3>Adaptive Gaussian</h3><p>Like adaptive mean, but uses a Gaussian-weighted neighbourhood.</p></div>
+          <div class="tile"><h3>Sauvola</h3><p>Threshold from local mean &amp; standard deviation: <i>T = m(1 + k(s/R − 1))</i>. Strong on degraded documents.</p></div>
+          <div class="tile"><h3>Niblack</h3><p><i>T = m + k·s</i> (k usually negative). Very local; can amplify background noise.</p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Organise the six methods on a spectrum: global (fixed, Otsu) vs local/adaptive (adaptive mean, adaptive Gaussian, Sauvola, Niblack). Otsu is the standard automatic baseline. Sauvola and Niblack use local statistics, so they survive stains and shadows but need window/k tuning. Tie back to the Evaluation slide: these are exactly the methods compared in the pipeline's 'compare all methods' grid."></aside>
+  </section>
+
+  <!-- 14 · M3 PSEUDO-F & DRD -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m3">Member 3</span>
+        <h2 style="margin-top:14px">Pseudo-F-measure &amp; DRD</h2>
+        <p class="lead">Two perception-oriented metrics that complement the standard scores.</p>
+        <div class="divider"></div>
+        <div class="grid g2">
+          <div class="tile" style="border-left:4px solid var(--m3)">
+            <h3>Pseudo-F-measure (p-FM)</h3>
+            <p style="font-size:13.5px;color:var(--text);line-height:1.55">
+              An F-measure whose <b>recall</b> term is measured against the <b>skeleton</b> of the
+              ground-truth strokes. More forgiving of stroke thickness, so it rewards methods
+              that capture the shape of the text rather than exact pixel widths.
+            </p>
+          </div>
+          <div class="tile" style="border-left:4px solid var(--m3)">
+            <h3>DRD</h3>
+            <p style="font-size:13.5px;color:var(--text);line-height:1.55">
+              <b>D</b>istance-<b>R</b>eciprocal <b>D</b>istortion (Lu, Kot &amp; Shi, IEEE SPL 2004).
+              Weights every flipped pixel by the reciprocal of its distance to the nearest
+              disagreement, so clustered errors cost more — closer to human perception. <b>Lower is better.</b>
+            </p>
+          </div>
+        </div>
+        <div class="callout" style="margin-top:18px">
+          <b>Shared responsibility:</b> pseudo-F-measure and DRD are owned jointly across the evaluation work —
+          Member 3 leads them, while Member 1 co-owns the remaining metrics (PSNR, Precision, Recall, F-measure).
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Explain why these two exist. PSNR treats every pixel error equally, which punishes thin strokes unfairly; pseudo-F-measure relaxes this by comparing against the skeleton, so it rewards methods that capture the shape of the text. DRD's insight is that a misplaced pixel next to other errors is worse than an isolated one — it correlates better with human judgement than PSNR. Note that these two are shared across the evaluation work, which balances the metrics workload between Member 3 and Member 1."></aside>
+  </section>
+
+  <!-- 15 · M3 INTEGRATION -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <span class="pill m3">Member 3</span>
+        <h2 style="margin-top:14px">Application integration</h2>
+        <div class="divider"></div>
+        <div class="grid g2">
+          <div class="tile"><h3>Full pipeline</h3><p>One click runs Enhance → Denoise → Binarize → Clean, caches heavy calls and writes every stage into session state. Also shows a grid comparing all binarization methods.</p></div>
+          <div class="tile"><h3>Upload</h3><p>File loader, decode, optional resize &amp; intensity normalisation, grayscale preview — and a reset of downstream results on every new file.</p></div>
+          <div class="tile"><h3>Dashboard</h3><p>Landing overview: workflow, quick links into every step, methods table and limitations.</p></div>
+          <div class="tile"><h3>Export</h3><p>Downloads: the result as <b>PNG</b>, the metrics as <b>CSV</b>, and the processing log as <b>CSV</b>.</p></div>
+        </div>
+        <div class="callout blue" style="margin-top:18px">
+          The app shell (<i>app.py</i>) stays thin: it only configures the page, injects CSS and registers navigation — all logic lives in <i>utils/</i> and <i>pages/</i>.
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Describe integration as the 'glue' work: making the modules work together cleanly. Highlight the reset-on-new-upload behavior (prevents stale results), the caching that keeps the full pipeline responsive, and the three export artifacts. Note the architecture principle: thin app.py, logic in utils, screens in pages."></aside>
+  </section>
+
+  <!-- 3 · HOW MODULES CONNECT -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card">
+        <div class="eyebrow">03 — Putting It Together</div>
+        <h2>How the three areas connect</h2>
+        <p class="lead">Pages never pass data directly — each stage reads the previous stage's output from session state.</p>
+        <div class="divider"></div>
+        <div class="pipe" style="margin:10px 0 22px">
+          <div class="node">Upload<small>M3</small></div><span class="arrow">→</span>
+          <div class="node">Enhance<small>M1</small></div><span class="arrow">→</span>
+          <div class="node">Denoise<small>M2</small></div><span class="arrow">→</span>
+          <div class="node">Binarize<small>M3</small></div><span class="arrow">→</span>
+          <div class="node">Clean<small>M2</small></div><span class="arrow">→</span>
+          <div class="node">Evaluate<small>M1 + M3</small></div><span class="arrow">→</span>
+          <div class="node">Export<small>M3</small></div>
+        </div>
+        <div class="grid g3">
+          <div class="tile"><h3>Session state = data bus</h3><p>Canonical keys (<i>original, enhanced, denoised, binary, cleaned</i>) are the only hand-off between stages.</p></div>
+          <div class="tile"><h3>Array in → array out</h3><p>Every <i>utils/</i> function is pure and testable; the UI layer only renders.</p></div>
+          <div class="tile"><h3>One registry per stage</h3><p>Method dictionaries drive both individual pages and the full pipeline.</p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Tie the three members to the pipeline nodes. Make the point that Member 1 and Member 2's work (enhance/denoise/clean) are directly reusable inside Member 3's pipeline, and Member 1 + Member 3 share the evaluation node. This is the concrete proof that the technical split still composes into one coherent product."></aside>
+  </section>
+
+  <!-- 18 · SUMMARY / Q&A -->
+  <section class="slide">
+    <div class="slide-content">
+      <div class="card" style="text-align:center;padding:52px 48px">
+        <div class="eyebrow">Summary</div>
+        <h1 style="font-size:clamp(26px,3.6vw,46px)">One project, three technical owners</h1>
+        <div class="divider" style="max-width:520px;margin:22px auto"></div>
+        <div class="grid g3" style="text-align:left">
+          <div class="member m1"><span class="tag">Member 1</span><h3>Enhancement &amp; Quality</h3><p class="muted" style="font-size:13.5px">Better image quality, measured with PSNR / Precision / Recall / F-measure.</p></div>
+          <div class="member m2"><span class="tag">Member 2</span><h3>Filtering &amp; Morphology</h3><p class="muted" style="font-size:13.5px">Cleaner documents — noise removed, marks and specks suppressed.</p></div>
+          <div class="member m3"><span class="tag">Member 3</span><h3>Binarization &amp; Integration</h3><p class="muted" style="font-size:13.5px">Binary output, perception metrics, and the app wired together.</p></div>
+        </div>
+        <div class="callout" style="margin-top:24px;text-align:left">
+          Balanced effort, one lead per technical area, UI and integration shared —
+          so every member contributes <b>algorithm implementation, coding and project development</b>.
+        </div>
+        <h2 style="margin-top:28px">Thank you — Questions?</h2>
+      </div>
+    </div>
+    <aside class="notes" data-notes="Close with the three pillars (quality, cleanliness, binarization+integration) and the fairness argument. Likely questions to be ready for: (1) Why one lead per area? — clear ownership, no blocking. (2) Where is the boundary in evaluation? — M1: PSNR/P/R/F; M3: pFM/DRD. (3) How is integration shared? — M3 coordinates, all contribute. Invite questions."></aside>
+  </section>
+
+</div>
+
+<div class="dots" id="dots"></div>
+
+<div class="notes" id="notesPanel">
+  <div class="notes-top">
+    <div class="notes-label">Speaker notes</div>
+    <button class="btn icon" id="notesClose" title="Hide notes (N)">✕</button>
+  </div>
+  <div class="notes-body"><p id="notesText"></p></div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total  = slides.length;
+  var idx = 0;
+
+  var curEl = document.getElementById('cur');
+  var totalEl = document.getElementById('total');
+  var dotsWrap = document.getElementById('dots');
+  var progress = document.getElementById('progress');
+  var notesText = document.getElementById('notesText');
+
+  totalEl.textContent = total;
+
+  // build dots
+  slides.forEach(function(_, i){
+    var d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.addEventListener('click', function(){ go(i); });
+    dotsWrap.appendChild(d);
+  });
+  var dots = Array.prototype.slice.call(dotsWrap.children);
+
+  function render(){
+    slides.forEach(function(s, i){ s.classList.toggle('active', i === idx); });
+    dots.forEach(function(d, i){ d.classList.toggle('on', i === idx); });
+    curEl.textContent = idx + 1;
+    progress.style.width = ((idx) / (total - 1) * 100) + '%';
+    var aside = slides[idx].querySelector('.notes');
+    notesText.textContent = aside ? (aside.getAttribute('data-notes') || '') : '';
+    slides[idx].scrollTop = 0;
+  }
+
+  function go(n){
+    if (n < 0) n = 0;
+    if (n > total - 1) n = total - 1;
+    if (n === idx) { render(); return; }
+    idx = n;
+    render();
+  }
+  function next(){ go(idx + 1); }
+  function prev(){ go(idx - 1); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  document.getElementById('notesBtn').addEventListener('click', function(){
+    document.body.classList.toggle('show-notes');
+  });
+  document.getElementById('notesClose').addEventListener('click', function(){
+    document.body.classList.remove('show-notes');
+  });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown'){ e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if (k === 'Home'){ e.preventDefault(); go(0); }
+    else if (k === 'End'){ e.preventDefault(); go(total - 1); }
+    else if (k === 'n' || k === 'N'){ e.preventDefault(); document.body.classList.toggle('show-notes'); }
+    else if (k === 'f' || k === 'F'){
+      if (!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+      else { document.exitFullscreen && document.exitFullscreen(); }
+    }
+  });
+
+  // swipe support
+  var x0 = null;
+  document.addEventListener('touchstart', function(e){ x0 = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 55){ dx < 0 ? next() : prev(); }
+    x0 = null;
+  }, {passive:true});
+
+  render();
+})();
+</script>
+</body>
+</html>

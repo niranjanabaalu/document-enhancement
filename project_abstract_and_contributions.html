@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Document Enhancement — Abstract &amp; Member Contributions (A4)</title>
+<style>
+  :root{
+    --pink:#D7B1B7; --blush:#EAC5CC; --accent:#B9808B;
+    --gray:#D8D8DB; --charcoal:#6F6F6F; --text:#3F3F44; --muted:#7A7580;
+    --m1:#B9808B; --m2:#8E9A86; --m3:#7C86A8;
+    --line:rgba(111,90,100,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+    color:var(--text);background:#EDE9EA;
+    font-size:10.6pt;line-height:1.5;
+    padding:14mm 0;
+  }
+  h1,h2,h3,.serif{font-family:Georgia,'Times New Roman',serif}
+
+  /* ---------- A4 page ---------- */
+  .page{
+    width:210mm;min-height:297mm;background:#fff;margin:0 auto 10mm;
+    padding:17mm 16mm 14mm;position:relative;
+    box-shadow:0 8px 30px -12px rgba(90,70,80,.35);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  .page::before{
+    content:"";position:absolute;left:0;top:0;width:100%;height:5px;
+    background:linear-gradient(90deg,var(--pink),var(--accent),var(--m3));
+  }
+
+  .doc-head{border-bottom:1.4px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+  .doc-head .kicker{
+    text-transform:uppercase;letter-spacing:.22em;font-size:7.6pt;font-weight:700;
+    color:var(--accent);margin-bottom:6px;
+  }
+  .doc-head h1{font-size:19pt;line-height:1.15;letter-spacing:-.01em}
+  .doc-head .sub{font-size:10pt;color:var(--muted);margin-top:5px}
+
+  h2.sec{
+    font-size:12pt;margin:14px 0 6px;padding-left:9px;position:relative;letter-spacing:-.01em;
+  }
+  h2.sec::before{
+    content:"";position:absolute;left:0;top:3px;width:3.5px;height:14px;border-radius:2px;
+    background:var(--accent);
+  }
+  h3.sub-sec{font-size:10.6pt;margin:11px 0 4px}
+
+  p{margin-bottom:7px;text-align:justify}
+  .lead{color:var(--text)}
+
+  ul{list-style:none;margin:2px 0 6px}
+  ul li{position:relative;padding-left:15px;margin-bottom:3.5px;text-align:left}
+  ul li::before{
+    content:"";position:absolute;left:2px;top:6.5px;width:5px;height:5px;border-radius:50%;
+    background:var(--pink);
+  }
+  ul.tight li{margin-bottom:2.5px}
+  b,strong{font-weight:700}
+
+  /* meta strip */
+  .meta{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;
+    background:#FAF7F8;border:1px solid var(--line);border-radius:8px;
+    padding:9px 13px;margin:6px 0 4px;font-size:9.6pt;
+  }
+  .meta span{color:var(--muted)}
+  .meta b{color:var(--text)}
+
+  /* two column body */
+  .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:0 22px}
+  .divider{height:1px;background:var(--line);margin:10px 0}
+
+  table{width:100%;border-collapse:collapse;font-size:9.6pt;margin:4px 0 6px}
+  th,td{border:1px solid var(--line);padding:4.5px 7px;text-align:left;vertical-align:top}
+  th{background:#FAF7F8;font-weight:700;font-size:9pt}
+  td code,.mono{font-family:Consolas,'Courier New',monospace;font-size:8.8pt;color:#5A4A52}
+
+  .tag{
+    display:inline-block;font-size:8pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    padding:3px 9px;border-radius:999px;color:#fff;
+  }
+  .tag.m1{background:var(--m1)} .tag.m2{background:var(--m2)} .tag.m3{background:var(--m3)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 4px}
+  .chip{
+    font-size:8.6pt;padding:3px 8px;border-radius:999px;background:#F4EFF0;
+    border:1px solid var(--line);color:var(--charcoal);
+  }
+
+  .note{
+    border-left:3px solid var(--accent);background:#FAF7F8;border-radius:0 7px 7px 0;
+    padding:7px 11px;font-size:9.4pt;margin:7px 0;
+  }
+  .note.green{border-left-color:var(--m2)} .note.blue{border-left-color:var(--m3)}
+
+  .kicker-small{
+    text-transform:uppercase;letter-spacing:.14em;font-size:7.6pt;font-weight:700;
+    color:var(--muted);margin-bottom:3px;
+  }
+
+  .foot{
+    margin-top:auto;padding-top:8px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;font-size:8.4pt;color:var(--muted);
+  }
+
+  /* combined contribution sheet · 3 members on one page */
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:0 13px;margin-top:2px}
+  .member{padding-top:7px;border-top:3px solid var(--gray)}
+  .member.m1{border-top-color:var(--m1)}
+  .member.m2{border-top-color:var(--m2)}
+  .member.m3{border-top-color:var(--m3)}
+  .member h3{font-size:10.4pt;margin:6px 0 3px;line-height:1.2;letter-spacing:-.01em}
+  .member .role{font-size:8.9pt;color:var(--muted);margin-bottom:6px;line-height:1.35}
+  .member .mini{
+    font-size:8.1pt;color:var(--charcoal);border:1px solid var(--line);background:#FAF7F8;
+    border-radius:7px;padding:5px 7px;margin-bottom:4px;line-height:1.4;
+  }
+  .member .mini b{color:var(--text)}
+  .member .mini div{margin-bottom:1.5px}
+  .member ul li{font-size:8.8pt;line-height:1.38;margin-bottom:3px;padding-left:12px}
+  .member ul li::before{top:5.5px;width:4px;height:4px}
+  .member .chips{gap:4px;margin:3px 0 4px}
+  .member .chip{font-size:7.7pt;padding:2px 6px}
+  .member .apis{font-size:8.1pt;line-height:1.45;color:#5A4A52}
+
+  /* toolbar (screen only) */
+  .toolbar{
+    position:fixed;top:14px;right:18px;z-index:20;
+  }
+  .toolbar button{
+    font-family:inherit;font-size:9.5pt;font-weight:600;color:#fff;cursor:pointer;
+    background:var(--accent);border:none;border-radius:9px;padding:9px 15px;
+    box-shadow:0 8px 20px -8px rgba(150,110,125,.7);
+  }
+  .toolbar button:hover{background:#A6717C}
+
+  @media print{
+    @page{size:A4;margin:0}
+    body{background:#fff;padding:0;font-size:10.4pt}
+    .page{box-shadow:none;margin:0;width:auto;min-height:auto;height:297mm;page-break-after:always}
+    .page:last-child{page-break-after:auto}
+    .toolbar{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar"><button onclick="window.print()">Print / Save as PDF (A4)</button></div>
+
+<!-- ============ PAGE 1 · ABSTRACT ============ -->
+<section class="page">
+  <div class="doc-head">
+    <div class="kicker">Project Report · One-Page Abstract</div>
+    <h1>Binarization &amp; Enhancement of Historical / Degraded Documents</h1>
+    <div class="sub">A Streamlit + OpenCV application for cleaning scanned documents through a linear image-processing pipeline</div>
+  </div>
+
+  <h2 class="sec">Abstract</h2>
+  <p class="lead">
+    The large-scale digitisation of archives has produced a vast corpus of <b>historical and degraded
+    documents</b> whose legibility is limited by faint ink, uneven illumination, stains and scanner noise.
+    This project presents <b>Document Enhancement</b> — a modular, <b>classical (non-deep-learning)</b>
+    image-processing application that guides a scanned document through a linear pipeline
+    (<b>Upload → Enhance → Denoise → Binarize → Clean → Evaluate → Export</b>) and lets the user compare
+    several algorithms at every stage.
+  </p>
+  <p>
+    The system is implemented in <b>Python</b> as a <b>Streamlit</b> web application. All image processing is
+    isolated in a <span class="mono">utils</span> package where every function follows a strict
+    <b>“NumPy array in → NumPy array out”</b> contract, while the ten screens are pure presentation. The toolkit
+    offers four <b>enhancement</b> methods (histogram equalisation, CLAHE, gamma correction, brightness/contrast),
+    four <b>denoising</b> filters (Gaussian, median, bilateral, non-local means), six <b>binarization</b> methods
+    (fixed global, Otsu, adaptive mean, adaptive Gaussian, Sauvola, Niblack) and a full set of
+    <b>morphological</b> operators (erosion, dilation, opening, closing, gradient, top-hat, black-hat and speck
+    removal). Binarization and clean-up outputs are guaranteed to contain <b>only 0 (ink) and 255 (background)</b>,
+    so any method can be fed directly to the next stage.
+  </p>
+  <p>
+    Output quality is quantified with objective metrics: <b>MSE / PSNR</b>, <b>precision</b>, <b>recall</b>,
+    <b>F-measure</b>, <b>pseudo-F-measure</b> (a skeleton-based F-measure) and <b>DRD</b>
+    (Distance-Reciprocal Distortion, Lu, Kot &amp; Shi, 2004). The application adds a progress <b>stepper</b>,
+    <b>Before / After</b> previews, a one-click <b>full pipeline</b>, a grid that compares <b>all binarization
+    methods</b> on the same input, and export of the result (<b>PNG</b>), the metrics (<b>CSV</b>) and a
+    reproducible processing log (<b>CSV</b>). Work was divided by <b>technical responsibility</b> so each member
+    owns a distinct technical area: <b>Member 1</b> — enhancement &amp; quality analysis; <b>Member 2</b> —
+    filtering &amp; morphology; <b>Member 3</b> — binarization &amp; application integration.
+  </p>
+  <p>
+    The toolkit lets a user pick the best method per document and measure it objectively. Documented limitations
+    are that the metrics are pixel-level (they assume aligned ground truth), automatic thresholding can struggle
+    with very low-contrast scans, and heavy denoising may erase thin strokes.
+  </p>
+
+  <div class="note">
+    <b>Keywords:</b> document binarization · image enhancement · CLAHE · Otsu · Sauvola · Niblack · DRD ·
+    pseudo-F-measure · Streamlit · OpenCV · NumPy · scikit-image.
+  </div>
+
+  <h2 class="sec">Team &amp; work division</h2>
+  <table>
+    <tr><th style="width:22%">Member</th><th style="width:39%">Technical area (lead)</th><th>Main focus</th></tr>
+    <tr><td><b>Member 1</b></td><td>Image Enhancement &amp; Quality Analysis</td><td>Improving image quality and measuring enhancement performance.</td></tr>
+    <tr><td><b>Member 2</b></td><td>Image Filtering &amp; Morphological Processing</td><td>Removing noise and cleaning unwanted marks from documents.</td></tr>
+    <tr><td><b>Member 3</b></td><td>Binarization &amp; Application Integration</td><td>Converting documents into binary images and integrating the complete application.</td></tr>
+  </table>
+  <div class="note blue" style="margin-top:2px">
+    <b>Shared responsibilities:</b> UI development is shared by all three members; integration is shared, with
+    Member 3 coordinating; and pseudo-F-measure &amp; DRD are shared evaluation work led by Member 3.
+  </div>
+
+  <h2 class="sec">Technology stack (project-wide)</h2>
+  <div class="chips">
+    <span class="chip">Python 3.10</span>
+    <span class="chip">Streamlit 1.49.1</span>
+    <span class="chip">OpenCV (opencv-python 5.0.0.93)</span>
+    <span class="chip">NumPy 2.2.6</span>
+    <span class="chip">scikit-image 0.25.2</span>
+    <span class="chip">pandas 2.3.3</span>
+    <span class="chip">pytest 9.2.0</span>
+    <span class="chip">HTML/CSS theme</span>
+  </div>
+
+  <div class="foot">
+    <span>Document Enhancement — Abstract</span>
+    <span>Page 1 of 4</span>
+  </div>
+</section>
+
+<!-- ============ PAGE 2 · MEMBER 1 ============ -->
+<section class="page">
+  <div class="doc-head">
+    <div class="kicker">Member Contribution Sheet · Page 2 of 4</div>
+    <h1><span class="tag m1">Member 1</span></h1>
+    <h1 style="font-size:15pt;margin-top:8px">Image Enhancement &amp; Quality Analysis</h1>
+    <div class="sub">Main focus: improving image quality and measuring enhancement / segmentation performance.</div>
+  </div>
+
+  <div class="meta">
+    <div><span>Lead area:</span> <b>Enhancement + Evaluation metrics</b></div>
+    <div><span>Modules owned:</span> <b>utils/enhancement.py, utils/metrics.py (part)</b></div>
+    <div><span>Screens owned:</span> <b>pages/03_enhancement.py, pages/08_evaluation.py</b></div>
+    <div><span>Tests owned:</span> <b>tests/test_enhancement.py</b></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="kicker-small">Contributions</div>
+      <h3 class="sub-sec">1 · Enhancement module — <span class="mono">utils/enhancement.py</span></h3>
+      <ul class="tight">
+        <li><b>Histogram Equalization</b> — global equalisation; on colour images it runs on the luminance (Y) channel of YCrCb to avoid hue shifts.</li>
+        <li><b>CLAHE</b> — contrast-limited adaptive equalisation with <span class="mono">clip_limit</span> and <span class="mono">tile_grid_size</span> parameters and input validation.</li>
+        <li><b>Gamma Correction</b> — LUT-based non-linear mapping <span class="mono">s = 255·(r/255)^(1/γ)</span> (γ&lt;1 brightens, γ&gt;1 darkens).</li>
+        <li><b>Brightness / Contrast</b> — linear adjustment via <span class="mono">convertScaleAbs(α, β)</span>.</li>
+        <li><b>Method registry</b> <span class="mono">ENHANCEMENT_METHODS</span> that drives the UI and the pipeline.</li>
+      </ul>
+
+      <h3 class="sub-sec">2 · Quality analysis — <span class="mono">utils/metrics.py</span></h3>
+      <ul class="tight">
+        <li><b>MSE &amp; PSNR</b> — pixel error and peak signal-to-noise ratio (dB; ∞ when identical).</li>
+        <li><b>Confusion counts</b> — TP / FP / FN / TN treating ink (dark) pixels as the positive class.</li>
+        <li><b>Precision</b> (TP/(TP+FP)), <b>Recall</b> (TP/(TP+FN)) and <b>F-measure</b> (harmonic mean, β = 1).</li>
+        <li>Shared <span class="mono">evaluate_all()</span> aggregation used by the Evaluation and Export pages.</li>
+      </ul>
+
+      <h3 class="sub-sec">3 · User interfaces</h3>
+      <ul class="tight">
+        <li><b>Enhancement page</b> — method + parameter controls, live Before / After, method explanation, Apply / Reset / Use-for-next-step.</li>
+        <li><b>Evaluation page</b> — ground-truth upload, prediction picker, metric cards (PSNR, F-measure, pseudo-F, DRD), full breakdown table and TP/FP/FN/TN counts, plus a “how to read these metrics” guide and limitations.</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="kicker-small">Technologies used</div>
+      <div class="chips">
+        <span class="chip">Python 3.10</span>
+        <span class="chip">OpenCV</span>
+        <span class="chip">NumPy</span>
+        <span class="chip">Streamlit</span>
+        <span class="chip">pandas</span>
+        <span class="chip">pytest</span>
+      </div>
+      <table>
+        <tr><th>Library</th><th>Used for</th></tr>
+        <tr><td>OpenCV</td><td><span class="mono">equalizeHist, createCLAHE, LUT, convertScaleAbs, cvtColor (YCrCb)</span></td></tr>
+        <tr><td>NumPy</td><td>Array maths for MSE / PSNR and the confusion counts</td></tr>
+        <tr><td>Streamlit</td><td>Sliders, selectbox, columns, <span class="mono">st.metric</span>, expanders, Before/After layout</td></tr>
+        <tr><td>pandas</td><td>Metric breakdown &amp; confusion tables</td></tr>
+        <tr><td>pytest</td><td>Unit tests for every enhancement function</td></tr>
+      </table>
+
+      <div class="note">
+        <b>Key skills demonstrated:</b> contrast enhancement, luminance-preserving colour operations,
+        image-quality measurement and pixel-level evaluation mathematics.
+      </div>
+      <div class="note">
+        <b>Interface contract:</b> every function takes a NumPy array and returns a <span class="mono">uint8</span>
+        array, so the enhancement output plugs straight into the denoising stage.
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Member 1 — Image Enhancement &amp; Quality Analysis</span>
+    <span>Page 2 of 4</span>
+  </div>
+</section>
+
+<!-- ============ PAGE 3 · MEMBER 2 ============ -->
+<section class="page">
+  <div class="doc-head">
+    <div class="kicker">Member Contribution Sheet · Page 3 of 4</div>
+    <h1><span class="tag m2">Member 2</span></h1>
+    <h1 style="font-size:15pt;margin-top:8px">Image Filtering &amp; Morphological Processing</h1>
+    <div class="sub">Main focus: removing noise and cleaning unwanted marks from documents while keeping strokes sharp.</div>
+  </div>
+
+  <div class="meta">
+    <div><span>Lead area:</span> <b>Noise removal + Morphology</b></div>
+    <div><span>Modules owned:</span> <b>utils/denoising.py, utils/morphology.py</b></div>
+    <div><span>Screens owned:</span> <b>pages/04_noise.py, pages/06_morphology.py</b></div>
+    <div><span>Tests owned:</span> <b>tests/test_denoising.py, tests/test_morphology.py</b></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="kicker-small">Contributions</div>
+      <h3 class="sub-sec">1 · Noise-removal module — <span class="mono">utils/denoising.py</span></h3>
+      <ul class="tight">
+        <li><b>Gaussian Blur</b> — Gaussian-kernel averaging; fast, smooths but blurs edges.</li>
+        <li><b>Median Filter</b> — replaces each pixel with the neighbourhood median; excellent against salt-and-pepper noise.</li>
+        <li><b>Bilateral Filter</b> — edge-preserving smoothing (<span class="mono">sigma_color</span>, <span class="mono">sigma_space</span>).</li>
+        <li><b>Non-Local Means</b> — patch-similarity denoising, grayscale- and colour-aware.</li>
+        <li><b>Robustness helpers</b> — <span class="mono">_odd()</span> forces valid kernel sizes; <span class="mono">DENOISING_METHODS</span> registry.</li>
+      </ul>
+
+      <h3 class="sub-sec">2 · Morphology module — <span class="mono">utils/morphology.py</span></h3>
+      <ul class="tight">
+        <li><b>Erosion / Dilation</b> (rectangular structuring element, adjustable kernel &amp; iterations).</li>
+        <li><b>Opening / Closing</b> — remove small bright specks / fill small dark holes in strokes.</li>
+        <li><b>Gradient, Top-Hat, Black-Hat</b> — outline and bright- / dark-structure extraction.</li>
+        <li><b>Speck removal</b> — <span class="mono">remove_small_components()</span> deletes connected ink components below a minimum area (8-connectivity, <span class="mono">connectedComponentsWithStats</span>).</li>
+        <li><b>Clean-up wrapper</b> <span class="mono">clean_binary()</span> — optional opening + hole filling + speck removal in a single call.</li>
+      </ul>
+
+      <h3 class="sub-sec">3 · User interfaces</h3>
+      <ul class="tight">
+        <li><b>Noise page</b> — filter picker with per-method parameters, Before / After preview.</li>
+        <li><b>Morphology page</b> — seven operators plus <i>Speck removal</i>, parameter controls, Before / After preview.</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="kicker-small">Technologies used</div>
+      <div class="chips">
+        <span class="chip">Python 3.10</span>
+        <span class="chip">OpenCV</span>
+        <span class="chip">NumPy</span>
+        <span class="chip">Streamlit</span>
+        <span class="chip">pytest</span>
+      </div>
+      <table>
+        <tr><th>Library</th><th>Used for</th></tr>
+        <tr><td>OpenCV</td><td><span class="mono">GaussianBlur, medianBlur, bilateralFilter, fastNlMeansDenoising(Colored), morphologyEx, getStructuringElement, connectedComponentsWithStats</span></td></tr>
+        <tr><td>NumPy</td><td>Binary masks, component filtering and 0/255 conversion</td></tr>
+        <tr><td>Streamlit</td><td>Sliders, selectbox, Before/After columns, expanders</td></tr>
+        <tr><td>pytest</td><td>Shape / dtype and strictly 0-255 binary-output tests</td></tr>
+      </table>
+
+      <div class="note green">
+        <b>Key skills demonstrated:</b> linear vs. non-linear filtering, edge-preserving denoising,
+        mathematical morphology and connected-component analysis.
+      </div>
+      <div class="note green">
+        <b>Guarantee:</b> the clean-up helpers always return a strictly binary
+        image (ink = 0, background = 255), ready for evaluation.
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Member 2 — Image Filtering &amp; Morphological Processing</span>
+    <span>Page 3 of 4</span>
+  </div>
+</section>
+
+<!-- ============ PAGE 4 · MEMBER 3 ============ -->
+<section class="page">
+  <div class="doc-head">
+    <div class="kicker">Member Contribution Sheet · Page 4 of 4</div>
+    <h1><span class="tag m3">Member 3</span></h1>
+    <h1 style="font-size:15pt;margin-top:8px">Binarization &amp; Application Integration</h1>
+    <div class="sub">Main focus: converting documents into binary images and integrating the complete application.</div>
+  </div>
+
+  <div class="meta">
+    <div><span>Lead area:</span> <b>Binarization + Integration (coordinator)</b></div>
+    <div><span>Modules owned:</span> <b>utils/binarization.py, utils/metrics.py (part)</b></div>
+    <div><span>Shell &amp; I/O:</span> <b>app.py, ui_components.py, utils/state.py, utils/image_utils.py</b></div>
+    <div><span>Screens owned:</span> <b>01_dashboard, 02_upload, 07_pipeline, 09_export, 10_about</b></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <div class="kicker-small">Contributions</div>
+      <h3 class="sub-sec">1 · Binarization module — <span class="mono">utils/binarization.py</span></h3>
+      <ul class="tight">
+        <li><b>Fixed Global Threshold</b> and <b>Otsu</b> (automatic global threshold).</li>
+        <li><b>Adaptive Mean</b> and <b>Adaptive Gaussian</b> local thresholding.</li>
+        <li><b>Sauvola</b> — <span class="mono">T = m·(1 + k·(s/R − 1))</span> using local mean &amp; standard deviation.</li>
+        <li><b>Niblack</b> — <span class="mono">T = m + k·s</span> (k usually negative).</li>
+        <li>Helpers <span class="mono">_force_odd / _clamp_block / _local_mean_std</span> keep parameters valid on tiny images; <span class="mono">BINARIZATION_METHODS</span> registry; strict 0/255 output.</li>
+      </ul>
+
+      <h3 class="sub-sec">2 · Perception metrics — <span class="mono">utils/metrics.py</span></h3>
+      <ul class="tight">
+        <li><b>pseudo-F-measure</b> — F-measure whose recall is measured against the <i>skeleton</i> of the ground truth (scikit-image <span class="mono">skeletonize</span>).</li>
+        <li><b>DRD</b> — Distance-Reciprocal Distortion (Lu, Kot &amp; Shi, 2004): flipped pixels weighted by reciprocal distance, normalised by non-uniform 8×8 blocks.</li>
+      </ul>
+
+      <h3 class="sub-sec">3 · Application integration</h3>
+      <ul class="tight">
+        <li><b>Full pipeline page</b> — one-click chain with <span class="mono">st.cache_data</span>, side-by-side stage strip, and a grid comparing <i>all</i> binarization methods.</li>
+        <li><b>Application shell</b> — thin <span class="mono">app.py</span> (<span class="mono">st.navigation</span>), shared <span class="mono">ui_components.py</span> (stepper, guards, buttons, sidebar) and the canonical session-state keys in <span class="mono">utils/state.py</span>.</li>
+        <li><b>Image I/O</b> — <span class="mono">image_utils.py</span> (<span class="mono">decode_image, encode_png, to_gray, resize_keep_aspect, normalize_intensity, convert_to_display</span>).</li>
+        <li><b>Upload / Dashboard / Export</b> — file loading with downstream reset, overview page, and PNG + metrics CSV + processing-log CSV export.</li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="kicker-small">Technologies used</div>
+      <div class="chips">
+        <span class="chip">Python 3.10</span>
+        <span class="chip">Streamlit</span>
+        <span class="chip">OpenCV</span>
+        <span class="chip">NumPy</span>
+        <span class="chip">scikit-image</span>
+        <span class="chip">pandas</span>
+        <span class="chip">pytest</span>
+      </div>
+      <table>
+        <tr><th>Library</th><th>Used for</th></tr>
+        <tr><td>Streamlit</td><td><span class="mono">st.navigation / st.Page, st.cache_data, st.session_state, st.download_button</span></td></tr>
+        <tr><td>OpenCV</td><td><span class="mono">threshold (Otsu), adaptiveThreshold, boxFilter, imdecode / imencode</span></td></tr>
+        <tr><td>scikit-image</td><td><span class="mono">skeletonize</span> for pseudo-F-measure</td></tr>
+        <tr><td>NumPy</td><td>Local statistics and DRD weight matrix</td></tr>
+        <tr><td>pandas</td><td>Metrics &amp; processing-log CSV export</td></tr>
+        <tr><td>pytest + AppTest</td><td>Unit tests and a headless smoke test of every page</td></tr>
+      </table>
+
+      <div class="note blue">
+        <b>Key skills demonstrated:</b> global vs. local thresholding, local-statistics methods,
+        perception-based metric design, and application architecture / state management.
+      </div>
+      <div class="note blue">
+        <b>Shared:</b> integration is a shared responsibility (Member 3 coordinates), and pseudo-F-measure &amp; DRD
+        are shared evaluation work.
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Member 3 — Binarization &amp; Application Integration</span>
+    <span>Page 4 of 4</span>
+  </div>
+</section>
+
+</body>
+</html>

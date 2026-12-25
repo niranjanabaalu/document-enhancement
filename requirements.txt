@@ -1,0 +1,12 @@
+# requirements.txt – Binarization & Enhancement of Historical/Degraded Documents
+# Pinned to the versions used to develop and verify the application.
+
+streamlit==1.49.1
+opencv-python==5.0.0.93
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-image==0.25.2
+matplotlib==3.10.9
+pillow==11.3.0
+pytest==9.2.0
